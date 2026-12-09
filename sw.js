@@ -2,11 +2,14 @@
    Estratégia: entrega na hora o que está guardado e, se tiver internet, atualiza a cópia por
    trás (a novidade aparece na próxima vez que abrir). O acesso (Apps Script) nunca passa por aqui.
    Publicou arquivo novo ou mudou a lista? Troque a VERSAO. */
-const VERSAO = 'gf-2026-12-09.4';
+const VERSAO = 'gf-2026-12-09.5';
 const ARQUIVOS = [
     './',
     'css/app.css',
     'img/icone.svg',
+    'guia-dataprev.html',
+    'img/guia/dados-da-familia.png',
+    'img/guia/linha-da-pessoa.png',
     'index.html',
     'js/acesso.js',
     'js/app.js',

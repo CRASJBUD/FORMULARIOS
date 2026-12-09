@@ -154,7 +154,7 @@ const Tela = (() => {
         'Fica salvo neste navegador. Sem isso, esses espaços saem em branco no papel. ' +
         '<button type="button" class="sec sm" id="eCfg">Abrir Configurações</button></div>' : '') +
       '<div class="grade">' + Form.lista().map(([k, t]) => '<button type="button" data-f="' + e(k) + '">' + e(t) + '</button>').join('') + '</div>' +
-      '<p class="pr dica" style="margin-top:16px">💡 Pergunte a quem indicou o gerador como funciona o <b>📋 Colar do DATAPREV</b>: deixa o preenchimento bem mais rápido.</p>' +
+      '<p class="pr dica" style="margin-top:16px">💡 Pergunte a quem indicou o gerador como funciona o <b>📋 Colar do DATAPREV</b>: deixa o preenchimento bem mais rápido. <a href="guia-dataprev.html" target="_blank" rel="noopener">Veja o guia rápido</a>.</p>' +
       '<p class="sub" style="margin-top:8px">Os dados das pessoas não são salvos: ficam só nesta página e somem ao fechar.</p>';
     $('#telaEscolha').querySelectorAll('[data-f]').forEach(b => b.onclick = () => abrirForm(b.dataset.f));
     const c = $('#eCfg'); if (c) c.onclick = telaConfig;
@@ -287,7 +287,7 @@ const Tela = (() => {
       '<h2>Sobre</h2>' +
       '<p><b>Gerador de formulários</b> da Assistência Social: preenche os formulários nos modelos oficiais, com as mesmas regras do sistema de atendimento de onde veio ' +
       '(máscaras de CPF, data, telefone e dinheiro; campos que aparecem conforme a escolha; renda familiar e per capita calculadas; certidões, DSF, DMAE e os demais), ' +
-      'e lê o texto copiado do <b>DATAPREV</b> ("📋 Colar do DATAPREV").</p>' +
+      'e lê o texto copiado do <b>DATAPREV</b> ("📋 Colar do DATAPREV", <a href="guia-dataprev.html" target="_blank" rel="noopener">veja o guia</a>).</p>' +
       '<h3>Privacidade</h3>' +
       '<p>Os dados das pessoas atendidas <b>não são salvos nem enviados</b>: ficam na memória desta página e somem ao fechar. ' +
       'Neste navegador ficam só as configurações da unidade' + (Acesso.comLogin() ? ' e o seu passe de acesso (30 dias)' : '') + '.</p>' +

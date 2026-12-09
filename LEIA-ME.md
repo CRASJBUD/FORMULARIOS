@@ -4,7 +4,8 @@
 - **Duas logos no cabeçalho:** a da Prefeitura (fixa) e, ao lado, a da unidade, enviada em ⚙ Configurações e salva no navegador. Sem a logo da unidade, o espaço dela fica em branco. As duas cabem no mesmo lugar do logo do modelo (a da Prefeitura fica um pouco menor), então nenhum formulário mudou de folha.
 - **Lista suspensa no topo** para navegar entre os formulários.
 - Linha de dica no formulário e na escolha: perguntar como funciona o Colar do DATAPREV.
-- Versão `2026-12-09.4` (troque também no GitHub: o `sw.js` mudou de versão, então quem já abriu recebe a atualização sozinho).
+- **Guia rápido do Colar do DATAPREV** (`guia-dataprev.html`, com os prints tarjados): aberto pela dica, pelo "Como usar?" da caixa de colar e pelo Sobre. Explica que colar o quadro da família de novo não muda a data nem a renda da última atualização, e que no cadastro novo a renda já vai para a renda per capita atual.
+- Versão `2026-12-09.5` (troque também no GitHub: o `sw.js` mudou de versão, então quem já abriu recebe a atualização sozinho).
 
 
 Site estático (só HTML, CSS e JS) com os 18 modelos de formulário do sistema de atendimento, para preencher à mão, com as mesmas regras e o **📋 Colar do DATAPREV**. Não tem Supabase, planilha de atendimento nem SQL. Os dados das pessoas atendidas **não são salvos**: ficam na memória da página e somem ao sair do formulário ou fechar.

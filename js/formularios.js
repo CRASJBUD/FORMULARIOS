@@ -724,9 +724,9 @@ const Form = (() => {
       '<button type="button" class="sec sm" id="dpBt" title="Cole a linha da pessoa (código familiar, NIS, CPF, nome, nascimento, mãe, cidade) ou o quadro Dados da família (endereço, contato, renda, data de atualização). Pode colar um e depois o outro.">📋 Colar do DATAPREV</button></div>' +
       '<div id="dpBox" class="pr hide"><div class="sub" id="dpQual" style="margin-bottom:4px"></div>' +
       '<textarea id="dpTxt" rows="4" placeholder="Cole aqui (Ctrl+V) o texto do DATAPREV"></textarea>' +
-      '<div class="row" style="margin-top:6px"><button type="button" class="ok sm" id="dpPreencher">Preencher</button><small class="sub" id="dpRes"></small></div></div>' +
+      '<div class="row" style="margin-top:6px"><button type="button" class="ok sm" id="dpPreencher">Preencher</button><small class="sub" id="dpRes"></small><a class="sub" href="guia-dataprev.html" target="_blank" rel="noopener" style="margin-left:auto">Como usar?</a></div></div>' +
       semAss +
-      '<p class="pr dica">💡 Ainda não usa o <b>📋 Colar do DATAPREV</b>? Pergunte a quem indicou o gerador como funciona: ele preenche vários campos de uma vez e deixa o preenchimento bem mais rápido.</p>' +
+      '<p class="pr dica">💡 Ainda não usa o <b>📋 Colar do DATAPREV</b>? Pergunte a quem indicou o gerador como funciona: ele preenche vários campos de uma vez e deixa o preenchimento bem mais rápido. <a href="guia-dataprev.html" target="_blank" rel="noopener">Veja o guia rápido</a>.</p>' +
       '<p class="sub">Preencha à mão o que precisar. Campo vazio sai em branco no papel, para completar à caneta. Nada do que você digitar aqui é salvo.</p>' +
       '<table class="ftab"><tr><td style="width:25%">' + psiCampo('d.hoje') + '</td><td></td></tr></table>' +
       corpo +
