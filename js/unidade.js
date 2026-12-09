@@ -1,6 +1,11 @@
 /* =====================================================================================
    unidade.js — os dados da UNIDADE que usa o gerador (nome do CRAS, endereço, telefone,
-   e-mail, a marca/logo, quem assina e os critérios de renda).
+   e-mail, a logo da unidade, quem assina e os critérios de renda).
+
+   Cabeçalho com DUAS logos: a da Prefeitura (fixa) e, ao lado, a da unidade (enviada em
+   Configurações). As duas viram UMA imagem só (montarLogos), do mesmo tamanho do logo do
+   modelo: assim o cabeçalho de todos os formulários continua no mesmo lugar, sem mexer no
+   motor. Sem a logo da unidade, o espaço dela fica em branco.
 
    Ficam salvos SÓ neste navegador (localStorage), neste computador. Nada vai para a internet.
    Se a unidade não preencher, o espaço sai em branco no papel.
@@ -13,11 +18,8 @@
 const Unidade = (() => {
   'use strict';
   const CHAVE = 'gerador-formularios:unidade';
-  // imagem transparente de 1x1: sem logo, o espaço do logo continua lá, mas em branco
+  // imagem transparente de 1x1 (reserva, se faltar alguma imagem)
   const VAZIA = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
-  // proporção do espaço do logo nos modelos (largura / altura): 307,75 x 64,4 pt
-  const PROPORCAO = 307.75 / 64.4;
-
   const PADRAO = () => ({
     nome: '', endereco: '', cep: '', fone: '', email: '', logo: '',
     ass: { nome: '', funcao: '', registro: '', cpf: '' },
@@ -40,12 +42,14 @@ const Unidade = (() => {
   /** Grava. Devolve true se deu certo. */
   function salvar(novo) {
     cfg = Object.assign(PADRAO(), novo);
+    prepararLogos();
     try { localStorage.setItem(CHAVE, JSON.stringify(cfg)); return true; }
     catch (e) { return false; }
   }
 
   function apagar() {
     cfg = PADRAO();
+    prepararLogos();
     try { localStorage.removeItem(CHAVE); } catch (e) { }
   }
 
@@ -80,39 +84,71 @@ const Unidade = (() => {
       UNID_CEP: esc(T(cfg.cep)),
       UNID_FONE: esc(T(cfg.fone)),
       UNID_EMAIL: esc(T(cfg.email)),
-      UNID_LOGO: cfg.logo || VAZIA,
+      UNID_LOGO: logos || window.IMG_LOGO || VAZIA, // Prefeitura + unidade (montarLogos)
       BRASAO: window.IMG_BRASAO || VAZIA
     };
     return String(html || '').replace(/⟦([A-Z_]+)⟧/g, (m, k) => (k in v ? v[k] : ''));
   }
 
-  /**
-   * Prepara a imagem da marca: põe numa "moldura" com a proporção do espaço do logo nos
-   * modelos (a imagem fica inteira, encostada à esquerda, sem esticar) e reduz o tamanho
-   * para caber no navegador. Devolve uma Promise com o endereço data:image/png.
-   */
-  function prepararLogo(arquivo) {
+  // ---------- as duas logos ----------
+  // proporção do espaço do logo nos modelos (largura / altura): 307,75 x 64,4 pt
+  const PROPORCAO = 307.75 / 64.4;
+  let logos = '';            // a imagem pronta (Prefeitura + unidade), em data:image/png
+  let montando = null;
+
+  function carregarImg(src) {
+    return new Promise((ok, erro) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => erro(new Error('imagem não abriu')); im.src = src; });
+  }
+
+  /** Monta a imagem do cabeçalho: logo da Prefeitura à esquerda e, à direita dela, o espaço da
+   *  logo da unidade (em branco se não tiver). Devolve uma Promise com o data:image/png. */
+  async function montarLogos(logoUnidade) {
+    const H = 260, W = Math.round(H * PROPORCAO), VAO = Math.round(H * 0.12), LU = Math.round(H * 1.25);
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const g = cv.getContext('2d');
+    // Prefeitura: ocupa o que sobra à esquerda, sem esticar, centralizada na altura
+    const pref = await carregarImg(window.IMG_LOGO);
+    const lp = W - LU - VAO, kp = Math.min(lp / pref.width, H / pref.height);
+    g.drawImage(pref, 0, (H - pref.height * kp) / 2, pref.width * kp, pref.height * kp);
+    // unidade: no quadro da direita, inteira e centralizada
+    if (logoUnidade) {
+      try {
+        const u = await carregarImg(logoUnidade);
+        const ku = Math.min(LU / u.width, H / u.height), w = u.width * ku, h = u.height * ku;
+        g.drawImage(u, lp + VAO + (LU - w) / 2, (H - h) / 2, w, h);
+      } catch (e) { /* logo com defeito: o espaço fica em branco */ }
+    }
+    return cv.toDataURL('image/png');
+  }
+
+  /** Deixa a imagem das logos pronta com o que está salvo (chamar ao abrir e depois de salvar). */
+  function prepararLogos() {
+    montando = montarLogos(cfg.logo).then(x => { logos = x; return x; }).catch(() => { logos = ''; return ''; });
+    return montando;
+  }
+  /** Espera a imagem das logos (antes de montar as folhas). */
+  const logosProntas = () => montando || prepararLogos();
+
+  /** Lê a logo enviada e reduz (no máximo 520 px de altura) para caber no navegador. */
+  function lerLogo(arquivo) {
     return new Promise((ok, erro) => {
       if (!arquivo || !/^image\//.test(arquivo.type)) return erro(new Error('Escolha uma imagem (PNG ou JPG).'));
       const fr = new FileReader();
       fr.onerror = () => erro(new Error('Não consegui ler a imagem.'));
-      fr.onload = () => {
-        const im = new Image();
-        im.onerror = () => erro(new Error('Esta imagem não abriu. Tente PNG ou JPG.'));
-        im.onload = () => {
-          const H = 260, W = Math.round(H * PROPORCAO);
+      fr.onload = async () => {
+        try {
+          const im = await carregarImg(fr.result);
+          const k = Math.min(1, 520 / im.height, 650 / im.width);
           const cv = document.createElement('canvas');
-          cv.width = W; cv.height = H;
-          const k = Math.min(W / im.width, H / im.height);
-          const w = im.width * k, h = im.height * k;
-          cv.getContext('2d').drawImage(im, 0, (H - h) / 2, w, h);
+          cv.width = Math.max(1, Math.round(im.width * k)); cv.height = Math.max(1, Math.round(im.height * k));
+          cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
           ok(cv.toDataURL('image/png'));
-        };
-        im.src = fr.result;
+        } catch (e) { erro(new Error('Esta imagem não abriu. Tente PNG ou JPG.')); }
       };
       fr.readAsDataURL(arquivo);
     });
   }
 
-  return { atual, salvar, apagar, assinatura, criterios, aplicar, prepararLogo, VAZIA };
+  return { atual, salvar, apagar, assinatura, criterios, aplicar, montarLogos, prepararLogos, logosProntas, lerLogo, VAZIA };
 })();

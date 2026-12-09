@@ -726,6 +726,7 @@ const Form = (() => {
       '<textarea id="dpTxt" rows="4" placeholder="Cole aqui (Ctrl+V) o texto do DATAPREV"></textarea>' +
       '<div class="row" style="margin-top:6px"><button type="button" class="ok sm" id="dpPreencher">Preencher</button><small class="sub" id="dpRes"></small></div></div>' +
       semAss +
+      '<p class="pr dica">💡 Ainda não usa o <b>📋 Colar do DATAPREV</b>? Pergunte a quem indicou o gerador como funciona: ele preenche vários campos de uma vez e deixa o preenchimento bem mais rápido.</p>' +
       '<p class="sub">Preencha à mão o que precisar. Campo vazio sai em branco no papel, para completar à caneta. Nada do que você digitar aqui é salvo.</p>' +
       '<table class="ftab"><tr><td style="width:25%">' + psiCampo('d.hoje') + '</td><td></td></tr></table>' +
       corpo +
@@ -852,5 +853,6 @@ const Form = (() => {
   const temDados = () => !!(P && P.sujo);
   function fechar() { P = null; if (J.el) J.el.innerHTML = ''; }
 
-  return { lista, abrir, fechar, temDados, _teste: { dpLer, dpFam, maskCpf, maskRS } };
+  const atual = () => (P ? P.form : '');
+  return { lista, abrir, fechar, temDados, atual, _teste: { dpLer, dpFam, maskCpf, maskRS } };
 })();

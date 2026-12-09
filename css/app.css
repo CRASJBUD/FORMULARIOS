@@ -10,6 +10,7 @@ body { background: var(--bg); color: var(--tx); font-family: system-ui, -apple-s
 #topo .marca { display: flex; align-items: center; gap: 8px; background: none; color: var(--tx); font-weight: 700; font-size: 16px; padding: 4px 6px; min-height: 0; }
 #topo .marca:hover { background: var(--nav); }
 #topo .esp { flex: 1; }
+#tForm { font: inherit; font-size: 14px; max-width: 340px; min-width: 0; flex: 0 1 340px; padding: 7px 10px; border: 1px solid var(--bd); border-radius: 10px; background: var(--inp); color: var(--tx); }
 
 #app { max-width: 1040px; margin: 18px auto 60px; padding: 0 14px; }
 #app h2 { font-size: 21px; margin: 0 0 10px; }
@@ -84,6 +85,8 @@ body.vendo-folhas #topo, body.vendo-folhas #app { display: none; }
 
 @media (max-width: 640px) {
   #topo .marca span { display: none; }
+  #topo { flex-wrap: wrap; }
+  #tForm { order: 9; flex: 1 1 100%; max-width: none; }
   table.ftab, table.ftab tbody, table.ftab tr, table.ftab td { display: block; width: 100% !important; }
   table.ftab { margin: 0; }
 }
@@ -93,3 +96,4 @@ body.vendo-folhas #topo, body.vendo-folhas #app { display: none; }
   #telaFolhas { background: #fff; min-height: 0; }
   #livro { padding: 0; }
 }
+.dica { background: #eef6ff; border-color: #c9defa; font-size: 14px; }

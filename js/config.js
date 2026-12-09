@@ -4,7 +4,7 @@
    ===================================================================================== */
 const CFG = {
   // Muda a cada entrega (aaaa-mm-dd.N). Aparece em Sobre.
-  VERSAO: '2026-12-09.1',
+  VERSAO: '2026-12-09.4',
 
   // Endereço /exec do Apps Script do acesso (apps-script/Acesso.gs; veja o LEIA-ME).
   // VAZIO = sem login: qualquer pessoa com o link usa, depois de aceitar os termos.

@@ -1,5 +1,12 @@
 # Gerador de formulários (versão para outras unidades)
 
+## 09/12/2026 · 2ª entrega
+- **Duas logos no cabeçalho:** a da Prefeitura (fixa) e, ao lado, a da unidade, enviada em ⚙ Configurações e salva no navegador. Sem a logo da unidade, o espaço dela fica em branco. As duas cabem no mesmo lugar do logo do modelo (a da Prefeitura fica um pouco menor), então nenhum formulário mudou de folha.
+- **Lista suspensa no topo** para navegar entre os formulários.
+- Linha de dica no formulário e na escolha: perguntar como funciona o Colar do DATAPREV.
+- Versão `2026-12-09.4` (troque também no GitHub: o `sw.js` mudou de versão, então quem já abriu recebe a atualização sozinho).
+
+
 Site estático (só HTML, CSS e JS) com os 18 modelos de formulário do sistema de atendimento, para preencher à mão, com as mesmas regras e o **📋 Colar do DATAPREV**. Não tem Supabase, planilha de atendimento nem SQL. Os dados das pessoas atendidas **não são salvos**: ficam na memória da página e somem ao sair do formulário ou fechar.
 
 ## O que tem
@@ -7,12 +14,13 @@ Site estático (só HTML, CSS e JS) com os 18 modelos de formulário do sistema 
 - **Mesmas regras do sistema:** máscaras de CPF, data, telefone e dinheiro; campos que aparecem conforme a escolha; renda familiar e per capita calculadas; quebras de folha (certidão com a folha 2 em branco, recibo do DSF na folha 3 etc.).
 - **Folha em branco:** o modelo vazio, para preencher à caneta.
 - **Imprimir** e **Salvar PDF** (o PDF sai pronto, sem a janela de impressão).
-- **⚙ Configurações** (salvas só no navegador de quem usa): nome do CRAS, endereço, CEP, telefone, e-mail, **a marca (logo)**, quem assina e os critérios de renda do DSF. O que não for preenchido sai **em branco**. No primeiro login, nome, cargo e unidade do cadastro já entram aqui.
+- **Lista suspensa no topo** ("Ir para o formulário…") para trocar de formulário a qualquer momento. Cada formulário começa do zero (pergunta antes, se tiver algo digitado).
+- **⚙ Configurações** (salvas só no navegador de quem usa): nome do CRAS, endereço, CEP, telefone, e-mail, **logo da unidade**, quem assina e os critérios de renda do DSF. O que não for preenchido sai **em branco**. O **logo da Prefeitura** fica sempre, ao lado da logo da unidade. No primeiro login, nome, cargo e unidade do cadastro já entram aqui.
 - **Sem internet:** depois de aberto uma vez pelo GitHub Pages, abre sem internet.
 - **Acesso:** cadastro com nome, unidade, cargo, **quem indicou (obrigatório)**, usuário e senha, e aceite dos termos. O cadastro cai numa planilha sua como **PENDENTE**; você troca para **APROVADO**. Ao abrir, a página entra na hora com o passe guardado (30 dias), sem esperar a planilha; a conferência roda por trás, e quem foi **BLOQUEADO** cai na tela de entrar na próxima vez que abrir.
 - **Sobre** e **termos de uso**.
 
-Nada do Jardim Brasília ficou nos arquivos: nome, endereço, CEP, telefone, e-mail e o logo viraram espaços que cada unidade preenche.
+Nada do Jardim Brasília ficou nos arquivos: nome, endereço, CEP, telefone e e-mail viraram espaços que cada unidade preenche. O logo da Prefeitura continua, e cada unidade põe a sua ao lado.
 
 ## Instalação, passo a passo
 
@@ -41,7 +49,7 @@ Sem `ACESSO_URL` (vazio), o gerador funciona sem login: só pede o aceite dos te
 
 ## Avisos importantes
 - **A página do GitHub é pública.** O login controla quem usa e registra o aceite e a indicação, mas os arquivos (os modelos da Prefeitura) podem ser baixados por quem souber o endereço. Por isso nada sigiloso fica aqui.
-- O logo da Prefeitura foi trocado pela marca de cada unidade. O **brasão da República** continua no Termo de Declaração do Cadastro Único (faz parte do modelo federal). A cidade **Uberlândia** continua nos textos dos modelos (é o modelo oficial do município).
+- O **logo da Prefeitura** continua em todos os formulários e o **brasão da República** continua no Termo de Declaração do Cadastro Único (faz parte do modelo federal). A cidade **Uberlândia** continua nos textos dos modelos (é o modelo oficial do município).
 - Os **critérios de renda** do DSF ("benefícios aos quais atende") começam vazios: os valores do sistema original ficam no banco e não vieram. Cada unidade cadastra os seus em Configurações.
 
 ## O que decidi sozinho
@@ -49,11 +57,11 @@ Sem `ACESSO_URL` (vazio), o gerador funciona sem login: só pede o aceite dos te
 - Na Consulta Unipessoal, uma caixa "Averiguação" mostra a tabela de outros moradores (no sistema isso vinha da planilha).
 - O nome digitado vai sozinho para a 1ª linha da composição familiar (o RF), enquanto ninguém mexer nela.
 - Nas exclusões (família e pessoa) o nome não é exigido, porque o papel não usa.
-- A marca enviada é encaixada no espaço do logo sem esticar (encostada à esquerda).
 
 ## O que foi testado (Chrome, no computador do Claude)
 - Os 15 formulários do menu e as 4 certidões (nascimento/casamento, matrícula/termo) gerados com a unidade de teste: mesmo número de folhas do sistema, sem nenhum texto do Jardim Brasília, nome e endereço da unidade nos cabeçalhos.
-- Folha em branco, Salvar PDF (PDF de 1 página com a marca), Colar do DATAPREV (linha da pessoa e quadro Dados da família).
+- Lista suspensa do topo trocando de formulário; logo da Prefeitura nos cabeçalhos e no PDF.
+- Folha em branco, Salvar PDF, Colar do DATAPREV (linha da pessoa e quadro Dados da família).
 - Acesso com o Apps Script simulado: cadastro sem indicação recusado, cadastro pendente, senha errada, aprovado entra, reabrir entra direto, bloqueado cai no login na abertura seguinte.
 - Sem internet (depois de aberto uma vez) e abrindo o `index.html` direto com dois cliques.
 

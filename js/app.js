@@ -17,7 +17,7 @@ const Tela = (() => {
     '<ol>' +
     '<li>O gerador é uma ferramenta de apoio para unidades da Assistência Social preencherem os formulários nos modelos oficiais. Use somente para o trabalho da sua unidade.</li>' +
     '<li><b>Os dados das pessoas atendidas não são salvos nem enviados.</b> O que você digita fica só na memória desta página, no seu computador, e some quando você fecha ou recarrega a página.</li>' +
-    '<li>Ficam salvos só neste navegador: os dados da unidade (nome, endereço, telefone, e-mail, marca), quem assina e os critérios de renda. Use ⚙ Configurações para conferir ou apagar.</li>' +
+    '<li>Ficam salvos só neste navegador: os dados da unidade (nome, endereço, CEP, telefone, e-mail, logo), quem assina e os critérios de renda. Use ⚙ Configurações para conferir ou apagar.</li>' +
     '<li>Confira o formulário antes de imprimir ou entregar. A responsabilidade pelas informações é de quem preenche e assina.</li>' +
     '<li>Não altere o texto dos modelos oficiais nem use o gerador para produzir documentos falsos.</li>' +
     '<li>O acesso é pessoal: não compartilhe seu usuário e senha. O acesso pode ser bloqueado a qualquer momento por quem mantém o gerador.</li>' +
@@ -41,6 +41,9 @@ const Tela = (() => {
     const p = Acesso.passe();
     $('#tQuem').textContent = logado && p ? [p.nome, p.unidade].filter(Boolean).join(' · ') : '';
     ['#tConfig', '#tInicio'].forEach(s => { $(s).disabled = !liberado; });
+    // a lista suspensa de formulários: só depois de entrar; fora de um formulário, volta para "Ir para…"
+    $('#tForm').classList.toggle('hide', !liberado);
+    if (id !== 'telaForm') $('#tForm').value = '';
     window.scrollTo(0, 0);
   }
   function carregarScript(src) {
@@ -147,17 +150,29 @@ const Tela = (() => {
     const falta = !T(u.nome) || !T((u.ass || {}).nome);
     $('#telaEscolha').innerHTML =
       '<h2>Qual formulário?</h2>' +
-      (falta ? '<div class="pr aviso-amarelo">Primeira vez aqui? Abra <b>⚙ Configurações</b> e preencha o nome do seu CRAS, a marca e quem assina. ' +
+      (falta ? '<div class="pr aviso-amarelo">Primeira vez aqui? Abra <b>⚙ Configurações</b> e preencha o nome do seu CRAS, a logo da unidade e quem assina. ' +
         'Fica salvo neste navegador. Sem isso, esses espaços saem em branco no papel. ' +
         '<button type="button" class="sec sm" id="eCfg">Abrir Configurações</button></div>' : '') +
       '<div class="grade">' + Form.lista().map(([k, t]) => '<button type="button" data-f="' + e(k) + '">' + e(t) + '</button>').join('') + '</div>' +
-      '<p class="sub" style="margin-top:16px">Os dados das pessoas não são salvos: ficam só nesta página e somem ao fechar.</p>';
-    $('#telaEscolha').querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
-      mostrar('telaForm');
-      Form.abrir(b.dataset.f, $('#telaForm'));
-    });
+      '<p class="pr dica" style="margin-top:16px">💡 Pergunte a quem indicou o gerador como funciona o <b>📋 Colar do DATAPREV</b>: deixa o preenchimento bem mais rápido.</p>' +
+      '<p class="sub" style="margin-top:8px">Os dados das pessoas não são salvos: ficam só nesta página e somem ao fechar.</p>';
+    $('#telaEscolha').querySelectorAll('[data-f]').forEach(b => b.onclick = () => abrirForm(b.dataset.f));
     const c = $('#eCfg'); if (c) c.onclick = telaConfig;
     mostrar('telaEscolha');
+  }
+
+  /** Abre um formulário (pela grade ou pela lista suspensa do topo). Cada formulário começa
+   *  do zero: o que foi digitado no anterior não passa para o próximo. */
+  function abrirForm(k) {
+    if (!liberado) return;
+    if (atual === 'telaForm' && Form.temDados() && !confirm('Trocar de formulário? O que foi digitado neste será perdido.')) {
+      $('#tForm').value = Form.atual() || '';
+      return;
+    }
+    Form.fechar();
+    mostrar('telaForm');
+    $('#tForm').value = k;
+    Form.abrir(k, $('#telaForm'));
   }
 
   /** Do formulário para a escolha (avisa se tem coisa digitada). */
@@ -195,13 +210,13 @@ const Tela = (() => {
         '<td>' + I('endereco', u.endereco, 'Endereço', 'Ex.: Rua das Flores, 100 – B. Centro') + '</td></tr>' +
         '<tr><td>' + '<table class="ftab"><tr><td>' + I('cep', u.cep, 'CEP', '00000-000', 'inputmode="numeric" maxlength="9" data-m="cep"') + '</td><td>' + I('fone', u.fone, 'Telefone', '(34) 0000-0000', 'inputmode="tel" maxlength="15" data-m="tel"') + '</td></tr></table>' + '</td>' +
         '<td>' + I('email', u.email, 'E-mail institucional', '') + '</td></tr></table>' +
-        '<h3>Marca (logo)</h3>' +
-        '<p class="sub">Aparece no canto do cabeçalho, no lugar do logo. PNG ou JPG, de preferência mais larga que alta. Sem marca, o espaço fica em branco.</p>' +
-        '<div class="cabPrev"><div class="logoPrev" id="cLogoPrev" style="background-image:url(\'' + (u.logo || Unidade.VAZIA) + '\')"></div>' +
+        '<h3>Logo da unidade</h3>' +
+        '<p class="sub">Sai ao lado da logo da Prefeitura, no cabeçalho de todos os formulários. PNG ou JPG. Sem logo, o espaço dela fica em branco.</p>' +
+        '<div class="cabPrev"><div class="logoPrev" id="cLogoPrev"></div>' +
         '<div class="cx">DIRETORIA DE<br>PROTEÇÃO SOCIAL À FAMÍLIA<br>' + e(u.nome || ' ') + '<br>' + e(u.endereco || ' ') + '<br>CEP: ' + e(u.cep || '') + '&nbsp;&nbsp; Fone: ' + e(u.fone || '') + '</div></div>' +
         '<div class="row" style="margin-top:8px"><input type="file" id="cLogo" accept="image/png,image/jpeg,image/webp" class="hide">' +
-        '<button type="button" class="sec sm" id="cLogoBt">Escolher imagem…</button>' +
-        (u.logo ? '<button type="button" class="ghost sm" id="cLogoTira">Tirar a marca</button>' : '') + '</div>' +
+        '<button type="button" class="sec sm" id="cLogoBt">Escolher a logo da unidade…</button>' +
+        (u.logo ? '<button type="button" class="ghost sm" id="cLogoTira">Tirar a logo</button>' : '') + '</div>' +
         '<h3>Quem assina</h3>' +
         '<p class="sub">Sai nas assinaturas como "Nome - Função - Registro". Em computador usado por várias pessoas, cada uma troca aqui antes de gerar.</p>' +
         '<table class="ftab"><tr><td style="width:40%">' + I('ass.nome', u.ass.nome, 'Nome', '') + '</td><td>' + I('ass.funcao', u.ass.funcao, 'Função', 'Ex.: Assistente Social') + '</td></tr>' +
@@ -222,12 +237,14 @@ const Tela = (() => {
         if (m === 'tel') x.value = d.length > 10 ? d.replace(/(\d{2})(\d{5})(\d{1,4})/, '($1) $2-$3') : d.length > 6 ? d.replace(/(\d{2})(\d{4})(\d{1,4})/, '($1) $2-$3') : d.length > 2 ? d.replace(/(\d{2})(\d{1,5})/, '($1) $2') : d;
         if (m === 'cpf') x.value = d.slice(0, 11).replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
       }));
+      // prévia: as duas logos do jeito que vão sair no papel
+      Unidade.montarLogos(u.logo).then(src => { const pv = $('#cLogoPrev'); if (pv) pv.style.backgroundImage = 'url(' + src + ')'; }).catch(() => { });
       $('#cLogoBt').onclick = () => $('#cLogo').click();
       $('#cLogo').onchange = async () => {
         const f = $('#cLogo').files[0];
         if (!f) return;
         coletar();
-        try { u.logo = await Unidade.prepararLogo(f); desenhar(); aviso('Marca carregada. Clique em Salvar para guardar.', 'ok'); }
+        try { u.logo = await Unidade.lerLogo(f); desenhar(); aviso('Logo carregada. Clique em Salvar para guardar.', 'ok'); }
         catch (err) { aviso(err.message, 'err'); }
       };
       const tira = $('#cLogoTira'); if (tira) tira.onclick = () => { coletar(); u.logo = ''; desenhar(); };
@@ -241,7 +258,7 @@ const Tela = (() => {
       };
       $('#cCanc').onclick = telaEscolha;
       $('#cApagar').onclick = () => {
-        if (!confirm('Apagar os dados da unidade, a marca, quem assina e os critérios deste navegador?')) return;
+        if (!confirm('Apagar os dados da unidade, a logo, quem assina e os critérios deste navegador?')) return;
         Unidade.apagar(); aviso('Configurações apagadas.', 'ok'); telaEscolha();
       };
     }
@@ -321,6 +338,7 @@ const Tela = (() => {
     $('#telaFolhas').classList.remove('hide');
     window.scrollTo(0, 0);
     try {
+      await Unidade.logosProntas();
       await modelo(r.chave);
       await fontes;
       const res = window.montarFormulario(livro, r.chave, r.dados || {});
@@ -402,8 +420,12 @@ const Tela = (() => {
   // Início
   // =====================================================================================
   async function iniciar() {
+    Unidade.prepararLogos(); // deixa as duas logos prontas enquanto a pessoa escolhe
     $('#tInicio').onclick = () => { if (!liberado) return; if (atual === 'telaForm') voltar(); else telaEscolha(); };
     $('#tConfig').onclick = telaConfig;
+    $('#tForm').innerHTML = '<option value="">Ir para o formulário…</option>' +
+      Form.lista().map(([k, t]) => '<option value="' + e(k) + '">' + e(t) + '</option>').join('');
+    $('#tForm').onchange = () => { const k = $('#tForm').value; if (k) abrirForm(k); else if (atual === 'telaForm') voltar(); };
     $('#tSobre').onclick = telaSobre;
     $('#tSair').onclick = () => {
       if (Form.temDados() && !confirm('Sair? O que foi digitado será perdido.')) return;
