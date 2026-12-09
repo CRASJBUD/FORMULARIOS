@@ -10,7 +10,11 @@
        esperar a planilha (e mesmo sem internet). Com internet, depois de abrir, o passe é
        conferido em segundo plano: se o cadastro foi bloqueado na planilha, na PRÓXIMA vez que
        abrir a pessoa cai na tela de entrar (ninguém é tirado no meio de um formulário).
-     • A senha nunca fica no navegador nem na planilha: lá fica só uma "impressão digital"
+     • Configurações da unidade: o Salvar de ⚙ Configurações grava neste navegador E na conta da
+       pessoa (aba Configuracoes da planilha). Ao entrar em outra máquina, elas já vêm. Ao abrir,
+       vale o que está no navegador (sem espera); se a planilha tiver uma versão salva em outra
+       máquina, a conferência em segundo plano traz e troca a deste navegador.
+   • A senha nunca fica no navegador nem na planilha: lá fica só uma "impressão digital"
        (hash com sal), que não dá para desfazer.
 
    Sem CFG.ACESSO_URL: não tem login. A pessoa só aceita os termos uma vez (fica guardado no
@@ -62,6 +66,8 @@ const Acesso = (() => {
     const d = await chamar('entrar', { usuario: T(usuario).toLowerCase(), senha: String(senha || '') });
     const p = { token: d.token, exp: d.exp, nome: d.nome, unidade: d.unidade, cargo: d.cargo, usuario: d.usuario };
     gravarJson(CH_PASSE, p);
+    // configurações salvas na conta (de outra máquina): já carregam aqui
+    if (d.config && typeof d.config === 'object') { Unidade.salvar(d.config); Unidade.nuvemEm(d.cfgEm || ''); p.comConfig = true; }
     return p;
   }
 
@@ -83,7 +89,9 @@ const Acesso = (() => {
     if (!p) return false;
     if (navigator.onLine === false) return null;
     try {
-      const d = await chamar('conferir', { token: p.token, termos: CFG.TERMOS_VERSAO });
+      const d = await chamar('conferir', { token: p.token, termos: CFG.TERMOS_VERSAO, cfgEm: Unidade.nuvemEm() });
+      // a planilha tem configurações salvas em outra máquina: troca as deste navegador
+      if (d && d.valido && d.config && typeof d.config === 'object') { Unidade.salvar(d.config); Unidade.nuvemEm(d.cfgEm || ''); }
       if (d && d.valido) return d.termosOk === false ? 'termos' : true;
       sair();
       return false;
@@ -97,6 +105,15 @@ const Acesso = (() => {
 
   function sair() { tirar(CH_PASSE); }
 
+  /** Grava as configurações da unidade na conta da pessoa (planilha). */
+  async function salvarConfig(config) {
+    const p = passe();
+    if (!comLogin() || !p) return false;
+    const d = await chamar('salvarConfig', { token: p.token, config: config });
+    Unidade.nuvemEm(d.cfgEm || '');
+    return true;
+  }
+
   /** Aceite dos termos novos por quem já tem cadastro (grava a data e a versão na planilha). */
   async function aceitarNovos() {
     const p = passe();
@@ -104,5 +121,5 @@ const Acesso = (() => {
     await chamar('aceitar', { token: p.token, termos: CFG.TERMOS_VERSAO });
   }
 
-  return { comLogin, passe, entrar, cadastrar, conferir, sair, aceitarNovos, aceitouLocal, aceitarLocal };
+  return { comLogin, passe, entrar, cadastrar, conferir, sair, aceitarNovos, salvarConfig, aceitouLocal, aceitarLocal };
 })();

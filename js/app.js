@@ -17,7 +17,7 @@ const Tela = (() => {
     '<ol>' +
     '<li>O gerador é uma ferramenta de apoio para unidades da Assistência Social preencherem os formulários nos modelos oficiais. Use somente para o trabalho da sua unidade.</li>' +
     '<li><b>Os dados das pessoas atendidas não são salvos nem enviados.</b> O que você digita fica só na memória desta página, no seu computador, e some quando você fecha ou recarrega a página.</li>' +
-    '<li>Ficam salvos só neste navegador: os dados da unidade (nome, endereço, CEP, telefone, e-mail, logo), quem assina e os critérios de renda. Use ⚙ Configurações para conferir ou apagar.</li>' +
+    '<li>Ficam salvos neste navegador (e, com login, na sua conta, para carregar em outro computador): os dados da unidade (nome, endereço, CEP, telefone, e-mail, logo), quem assina e os critérios de renda. Use ⚙ Configurações para conferir ou apagar.</li>' +
     '<li>Confira o formulário antes de imprimir ou entregar. A responsabilidade pelas informações é de quem preenche e assina.</li>' +
     '<li>Não altere o texto dos modelos oficiais nem use o gerador para produzir documentos falsos.</li>' +
     '<li>O acesso é pessoal: não compartilhe seu usuário e senha. O acesso pode ser bloqueado a qualquer momento por quem mantém o gerador.</li>' +
@@ -105,9 +105,10 @@ const Tela = (() => {
           telaEntrar('ent', { tipo: 'ok', txt: 'Cadastro enviado! Assim que for aprovado, entre com seu usuário e senha.' });
         } else {
           const p = await Acesso.entrar(d.usuario, d.senha);
-          // 1ª vez neste navegador: o nome, o cargo e a unidade do cadastro já entram nas Configurações
+          // sem configurações na conta e 1ª vez neste navegador: o nome, o cargo e a unidade do
+          // cadastro já entram nas Configurações
           const u = Unidade.atual();
-          if (!T(u.nome) && !T(u.ass.nome)) {
+          if (!p.comConfig && !T(u.nome) && !T(u.ass.nome)) {
             Unidade.salvar(Object.assign({}, u, { nome: T(p.unidade), ass: Object.assign({}, u.ass, { nome: T(p.nome), funcao: T(p.cargo) }) }));
           }
           liberar();
@@ -203,7 +204,8 @@ const Tela = (() => {
     function desenhar() {
       $('#telaConfig').innerHTML = '<div class="card">' +
         '<h2>⚙ Configurações da unidade</h2>' +
-        '<p class="sub">Fica salvo <b>só neste navegador</b>, neste computador (outro computador ou outro navegador começa em branco). ' +
+        (Acesso.comLogin() ? '<p class="sub">O Salvar grava <b>neste navegador e na sua conta</b>: ao entrar em outro computador, as configurações já vêm. ' :
+          '<p class="sub">Fica salvo <b>só neste navegador</b>, neste computador (outro computador ou outro navegador começa em branco). ') +
         'O que não for preenchido sai em branco no papel.</p>' +
         '<h3>Unidade (cabeçalho dos formulários)</h3>' +
         '<table class="ftab"><tr><td style="width:50%">' + I('nome', u.nome, 'Nome da unidade', 'Ex.: CRAS Centro') + '</td>' +
@@ -253,13 +255,18 @@ const Tela = (() => {
       $('#cSalvar').onclick = () => {
         coletar();
         if (!Unidade.salvar(u)) return aviso('Não consegui salvar neste navegador (ele pode estar no modo anônimo ou sem espaço). Tente uma imagem menor.', 'err');
-        aviso('Configurações salvas neste navegador.', 'ok');
         telaEscolha();
+        if (!Acesso.comLogin() || !Acesso.passe()) return aviso('Configurações salvas neste navegador.', 'ok');
+        // também na conta (planilha), por trás: a pessoa já pode seguir usando
+        aviso('Salvo neste navegador. Enviando para a sua conta…');
+        Acesso.salvarConfig(Unidade.atual())
+          .then(() => aviso('Configurações salvas neste navegador e na sua conta.', 'ok'))
+          .catch(err => aviso('Salvo só neste navegador: ' + (err && err.message || err) + ' Clique em Salvar de novo quando tiver internet.', 'err'));
       };
       $('#cCanc').onclick = telaEscolha;
       $('#cApagar').onclick = () => {
         if (!confirm('Apagar os dados da unidade, a logo, quem assina e os critérios deste navegador?')) return;
-        Unidade.apagar(); aviso('Configurações apagadas.', 'ok'); telaEscolha();
+        Unidade.apagar(); Unidade.nuvemEm(''); aviso('Configurações apagadas deste navegador (na sua conta continuam as últimas salvas).', 'ok'); telaEscolha();
       };
     }
     function coletar() {

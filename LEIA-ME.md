@@ -1,5 +1,16 @@
 # Gerador de formulários (versão para outras unidades)
 
+## 09/12/2026 · 3ª entrega: configurações na conta
+- O **Salvar** de ⚙ Configurações grava neste navegador **e na conta do usuário** (aba nova **Configuracoes** da planilha, criada sozinha). Vai tudo: nome do CRAS, endereço, CEP, telefone, e-mail, logo, quem assina e critérios.
+- Ao **entrar em outra máquina**, as configurações já vêm carregadas.
+- A abertura continua **sem espera**: vale o que está no navegador. Se a conta tiver uma versão salva em outra máquina, a conferência por trás troca a deste navegador (vale a partir do próximo formulário).
+- Sem internet na hora de salvar: fica só no navegador e aparece o aviso para salvar de novo depois.
+- **O Apps Script mudou** (`apps-script/Acesso.gs`): ações novas `salvarConfig`, e `entrar`/`conferir` passaram a devolver as configurações. Para atualizar sem trocar o endereço /exec:
+  1. Cole o `Acesso.gs` novo inteiro no editor do Apps Script e salve.
+  2. **Implantar → Gerenciar implantações** → lápis (editar) → Versão: **Nova versão** → **Implantar**.
+  3. O endereço /exec continua o mesmo; o `js/config.js` não muda.
+- Versão `2026-12-09.6`.
+
 ## 09/12/2026 · 2ª entrega
 - **Duas logos no cabeçalho:** a da Prefeitura (fixa) e, ao lado, a da unidade, enviada em ⚙ Configurações e salva no navegador. Sem a logo da unidade, o espaço dela fica em branco. As duas cabem no mesmo lugar do logo do modelo (a da Prefeitura fica um pouco menor), então nenhum formulário mudou de folha.
 - **Lista suspensa no topo** para navegar entre os formulários.
@@ -16,7 +27,7 @@ Site estático (só HTML, CSS e JS) com os 18 modelos de formulário do sistema 
 - **Folha em branco:** o modelo vazio, para preencher à caneta.
 - **Imprimir** e **Salvar PDF** (o PDF sai pronto, sem a janela de impressão).
 - **Lista suspensa no topo** ("Ir para o formulário…") para trocar de formulário a qualquer momento. Cada formulário começa do zero (pergunta antes, se tiver algo digitado).
-- **⚙ Configurações** (salvas só no navegador de quem usa): nome do CRAS, endereço, CEP, telefone, e-mail, **logo da unidade**, quem assina e os critérios de renda do DSF. O que não for preenchido sai **em branco**. O **logo da Prefeitura** fica sempre, ao lado da logo da unidade. No primeiro login, nome, cargo e unidade do cadastro já entram aqui.
+- **⚙ Configurações** (salvas no navegador e, com login, na conta de quem usa): nome do CRAS, endereço, CEP, telefone, e-mail, **logo da unidade**, quem assina e os critérios de renda do DSF. O que não for preenchido sai **em branco**. O **logo da Prefeitura** fica sempre, ao lado da logo da unidade. No primeiro login, nome, cargo e unidade do cadastro já entram aqui.
 - **Sem internet:** depois de aberto uma vez pelo GitHub Pages, abre sem internet.
 - **Acesso:** cadastro com nome, unidade, cargo, **quem indicou (obrigatório)**, usuário e senha, e aceite dos termos. O cadastro cai numa planilha sua como **PENDENTE**; você troca para **APROVADO**. Ao abrir, a página entra na hora com o passe guardado (30 dias), sem esperar a planilha; a conferência roda por trás, e quem foi **BLOQUEADO** cai na tela de entrar na próxima vez que abrir.
 - **Sobre** e **termos de uso**.
@@ -32,7 +43,8 @@ Nada do Jardim Brasília ficou nos arquivos: nome, endereço, CEP, telefone e e-
    - Executar como: **Eu**
    - Quem pode acessar: **Qualquer pessoa**
 4. Autorize (o Google vai avisar que o app não é verificado: **Avançado → Acessar**). Copie o endereço que termina em **/exec**.
-5. A aba **Usuarios** é criada sozinha no primeiro cadastro. Para aprovar alguém, troque a coluna **Situação** para **APROVADO**. Para tirar, **BLOQUEADO**. A cada cadastro novo chega um e-mail para você (dá para desligar em `ACS.AVISAR_POR_EMAIL`).
+5. As abas **Usuarios** e **Configuracoes** são criadas sozinhas (no primeiro cadastro e no primeiro Salvar das configurações). A Configuracoes guarda o texto em partes (uma célula do Google aceita até 50 mil caracteres e a logo pode passar disso): não edite essa aba à mão.
+   A aba **Usuarios** é criada sozinha no primeiro cadastro. Para aprovar alguém, troque a coluna **Situação** para **APROVADO**. Para tirar, **BLOQUEADO**. A cada cadastro novo chega um e-mail para você (dá para desligar em `ACS.AVISAR_POR_EMAIL`).
    - Esqueceu a senha: no editor, abra `acsTrocarSenha`, troque usuário e senha nova e clique em Executar.
 
 ### 2. O site no GitHub Pages

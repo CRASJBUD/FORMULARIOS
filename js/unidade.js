@@ -18,6 +18,7 @@
 const Unidade = (() => {
   'use strict';
   const CHAVE = 'gerador-formularios:unidade';
+  const CHAVE_EM = 'gerador-formularios:unidade-nuvem'; // "salvo em" da cópia da planilha que está aqui
   // imagem transparente de 1x1 (reserva, se faltar alguma imagem)
   const VAZIA = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
   const PADRAO = () => ({
@@ -31,17 +32,24 @@ const Unidade = (() => {
   function ler() {
     try {
       const x = JSON.parse(localStorage.getItem(CHAVE) || 'null');
-      if (x && typeof x === 'object') {
-        const p = PADRAO();
-        return Object.assign(p, x, { ass: Object.assign(p.ass, x.ass || {}), crit: Array.isArray(x.crit) ? x.crit : [] });
-      }
+      if (x && typeof x === 'object') return normalizar(x);
     } catch (e) { /* navegador sem localStorage (ou cheio): segue com tudo em branco */ }
     return PADRAO();
   }
 
-  /** Grava. Devolve true se deu certo. */
+  /** Deixa as configurações no formato certo (vindas da tela ou da planilha). */
+  function normalizar(x) {
+    const p = PADRAO(), o = x && typeof x === 'object' ? x : {};
+    const r = Object.assign(p, o, { ass: Object.assign(p.ass, o.ass || {}), crit: Array.isArray(o.crit) ? o.crit : [] });
+    ['nome', 'endereco', 'cep', 'fone', 'email'].forEach(k => { r[k] = String(r[k] == null ? '' : r[k]).slice(0, 200); });
+    // a logo só pode ser uma imagem (PNG/JPG em base64)
+    if (!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(String(r.logo || ''))) r.logo = '';
+    return r;
+  }
+
+  /** Grava neste navegador. Devolve true se deu certo. */
   function salvar(novo) {
-    cfg = Object.assign(PADRAO(), novo);
+    cfg = normalizar(novo);
     prepararLogos();
     try { localStorage.setItem(CHAVE, JSON.stringify(cfg)); return true; }
     catch (e) { return false; }
@@ -150,5 +158,14 @@ const Unidade = (() => {
     });
   }
 
-  return { atual, salvar, apagar, assinatura, criterios, aplicar, montarLogos, prepararLogos, logosProntas, lerLogo, VAZIA };
+  /** A data da cópia da planilha que está neste navegador (vazia = nunca veio da planilha). */
+  function nuvemEm(v) {
+    try {
+      if (v === undefined) return localStorage.getItem(CHAVE_EM) || '';
+      if (v) localStorage.setItem(CHAVE_EM, v); else localStorage.removeItem(CHAVE_EM);
+    } catch (e) { }
+    return v || '';
+  }
+
+  return { atual, salvar, apagar, nuvemEm, assinatura, criterios, aplicar, montarLogos, prepararLogos, logosProntas, lerLogo, VAZIA };
 })();
